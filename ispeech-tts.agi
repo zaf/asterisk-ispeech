@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 
 #
-# AGI script that uses iSpeech text to speech engine.
+# AGI script that uses the iSpeech text-to-speech engine.
 # http://www.ispeech.org/
 #
 # Copyright (C) 2011 - 2014, Lefteris Zafiris <zaf@fastmail.com>
@@ -10,7 +10,7 @@
 # the GNU General Public License Version 2. See the LICENSE file
 # at the top of the source tree.
 #
-# The Asterisk ispeech plugin developmend was funded by ifbyphone http://ifbyphone.com/
+# The Asterisk iSpeech plugin development was funded by ifbyphone http://ifbyphone.com/
 #
 # -----
 # Usage
@@ -20,15 +20,15 @@
 # If 'intkey' is set the script will wait for user input. Any given interrupt keys will
 # cause the playback to immediately terminate and the dialplan to proceed to the
 # matching extension (this is mainly for use in IVR, see README for examples).
-# If 'speed' is set the speech rate is altered by that factor.
+# If 'speed' is set, use an integer from -10 (slowest) to 10 (fastest); 0 is normal.
 #
 #
-# Parameters like default voice, max wold number, speed, caching, cache dir and
-# use of SSL can be set up by altering the following variables:
+# Parameters like default voice, maximum word count, speed, caching, cache directory
+# and use of SSL can be set up by altering the following variables:
 # Default voice:     $voice
 # Max word count:    $word_limit
-# Speed factor:      $speed
-# Chace:             $usecache
+# Speed:             $speed
+# Cache:             $usecache
 # SSL:               $use_ssl
 #
 # An API key is a password that is required for access. To obtain an API key please visit:
@@ -46,9 +46,9 @@ $| = 1;
 
 
 # ----------------------------- #
-#   User defined parameters:    #
+#   User-defined parameters:    #
 # ----------------------------- #
-# Ispeech API key
+# iSpeech API key
 my $key = "developerdemokeydeveloperdemokey";
 
 # Default voice                 #
@@ -57,8 +57,8 @@ my $voice = "usenglishfemale";
 # API word limit
 my $word_limit  = 50;
 
-# Output speed factor           #
-my $speed = 1;
+# Output speed (-10 to 10)      #
+my $speed = 0;
 
 # Use of cache mechanism        #
 my $usecache = 0;
@@ -111,7 +111,7 @@ for ($AGI{arg_1}) {
 	@text = /(?:\W*\w+){1,$word_limit}[.,?!:;]+|(?:\W*\w+){1,$word_limit}\s+/g;
 }
 
-# Setting voice, interrupt keys and speed rate #
+# Setting voice, interrupt keys and speed #
 if (length($AGI{arg_2})) {
 	if ($AGI{arg_2} =~ /^[a-z]+$/) {
 		$voice = $AGI{arg_2};
@@ -126,10 +126,10 @@ if (length($AGI{arg_3})) {
 }
 
 if (length($AGI{arg_4})) {
-	$speed = $AGI{arg_4} if ($AGI{arg_4} =~ /^\d+(\.\d+)?$/ and ($AGI{arg_4} <= 10 and $AGI{arg_4} >= 0));
+	$speed = $AGI{arg_4} if ($AGI{arg_4} =~ /^-?\d+$/ and ($AGI{arg_4} <= 10 and $AGI{arg_4} >= -10));
 }
 
-# Check cache path size: dir length + md5 + file extension #
+# Check cache path size: dir length + MD5 + file extension #
 if ($usecache && ((length($cachedir) + 32 + 6) < $maxlen)) {
 	mkpath("$cachedir") unless (-d "$cachedir");
 } else {
@@ -150,7 +150,7 @@ if ($result[0] == 4) {
 	}
 }
 
-# Initialise User angent #
+# Initialise user agent #
 if ($use_ssl) {
 	$url = "https://" . $host;
 	$ua  = LWP::UserAgent->new(ssl_opts => {verify_hostname => 1});
@@ -201,7 +201,7 @@ foreach my $line (@text) {
 		close($fh);
 		unlink "$cachedir/$filename.$format";
 		$error = uri_unescape($error);
-		die "$name An iSpeech API error occured: $error\n";
+		die "$name An iSpeech API error occurred: $error\n";
 	}
 	close($fh);
 	# Playback and delete file if no caching is set #

@@ -2,8 +2,8 @@
        iSpeech plugins for Asterisk
 ==============================================
 
-These plugins provide access to iSpeech Text To Speech and Automatic Speech Recognition
-services making them available for use with Asterisk PBX.
+These plugins provide access to iSpeech text-to-speech and automatic speech recognition
+services, making them available for use with Asterisk PBX.
 http://www.ispeech.org/
 
 ------------
@@ -26,9 +26,9 @@ speex         patent-free audio compression format designed for speech.
 ------------
 Installation
 ------------
-To install copy ispeech-asr.agi and ispeech-tts.agi to your agi-bin directory.
-Usually this is /var/lib/asterisk/agi-bin/
-To make sure check your /etc/asterisk/asterisk.conf file
+To install, copy ispeech-asr.agi and ispeech-tts.agi to your agi-bin directory.
+Usually this is /var/lib/asterisk/agi-bin/.
+To make sure, check your /etc/asterisk/asterisk.conf file.
 
 -----
 Usage
@@ -39,33 +39,34 @@ This will invoke the iSpeech TTS engine, render the text string to speech and pl
 back to the user. If 'intkey' is set the script will wait for user input.
 Any given interrupt keys will cause the playback to immediately terminate and
 the dialplan to proceed to the matching extension (this is mainly for use in IVR,
-see README for examples). If 'speed' is set the speech rate is altered by that factor.
+see README for examples). If 'speed' is set, use an integer from -10 (slowest) to 10
+(fastest); the default is 0 (normal).
 
 
   agi(ispeech-asr.agi,[lang],[freeform],[model],[timeout],[intkey],[NOBEEP]):
-Records from the current channel untill 3 seconds of silence are detected
+Records from the current channel until 3 seconds of silence are detected
 (this can be set by the user by the 'timeout' argument, -1 for no timeout) or the
 interrupt key (# by default) is pressed. If NOBEEP is set, no beep sound is played
 back to the user to indicate the start of the recording. For 'freeform' and 'model'
-please refer to the ispeech API manual. 'freeform' defaults to 3 (Normal speech)
-The recorded sound is send over to iSpeech ASR service and the
-returned text string is assigned as the value of the channel variable 'utterance'.
+please refer to the iSpeech API manual. 'freeform' accepts values 0 to 7 and
+defaults to 3 (normal speech). The recorded sound is sent to the iSpeech ASR
+service and the returned text string is assigned to the channel variable 'utterance'.
 
 The script sets the following channel variables:
-status     : Return status. 0 means success, non zero values indicate different errors.
+status     : Return status. 0 means success; nonzero values indicate errors.
 utterance  : The generated text string.
 confidence : A value between 0 and 1 indicating how 'confident' the recognition engine
-    feels about the result. Values bigger than 0.90 usually mean that the
-    resulted text is correct.
+    feels about the result. Values greater than 0.90 usually mean that the
+    resulting text is correct.
 
 --------
 Examples
 --------
-sample dialplan code for your extensions.conf
+Sample dialplan code for your extensions.conf:
 
 ;iSpeech TTS test
 exten => 3,1,Answer()
-exten => 3,n,agi(ispeech-tts.agi,"This is a test of the ispeech text to speech engine in asterisk.")
+exten => 3,n,agi(ispeech-tts.agi,"This is a test of the iSpeech text-to-speech engine in Asterisk.")
 exten => 3,n,agi(ispeech-tts.agi,"Esta es una simple prueba en español.",usspanishfemale)
 exten => 3,n,agi(ispeech-tts.agi,"这是一个简单的测试，在中国。有一个愉快的一天。",chchinesefemale)
 exten => 3,n,Hangup()
@@ -75,7 +76,7 @@ exten => 3,n,Hangup()
 exten => 4,1,Answer()
 exten => 4,n,agi(ispeech-tts.agi,"Please say something in English. When done press the pound key.")
 exten => 4,n(record),agi(ispeech-asr.agi,en-US)
-exten => 4,n,Noop(== Script returned: ${status} , ${confidence} , ${utterance} ==)
+exten => 4,n,NoOp(== Script returned: ${status} , ${confidence} , ${utterance} ==)
 exten => 4,n,GotoIf($["${status}" = "0"]?success:fail)
 
 exten => 4,n(success),GotoIf($["${confidence}" > "0.3"]?playback:retry)
@@ -97,7 +98,7 @@ exten => 5,n,agi(ispeech-tts.agi,"Please say the number you wish to dial.")
 exten => 5,n(record),agi(ispeech-asr.agi,en-US,,phonenumber)
 exten => 5,n,GotoIf($[$["${status}" = "0"] & $["${confidence}" > "0.3"]]?success:retry)
 
-exten => 5,(success),agi(ispeech-tts.agi,"Dialing ${utterance}")
+exten => 5,n(success),agi(ispeech-tts.agi,"Dialing ${utterance}")
 exten => 5,n,goto(${utterance},1)
 
 exten => 5,n(retry),agi(ispeech-tts.agi,"Can you please repeat?")
@@ -113,10 +114,10 @@ exten => s,n,Set(TIMEOUT(digit)=5)
 exten => s,n,Set(TIMEOUT(response)=8)
 exten => s,n,agi(ispeech-tts.agi,"Welcome to my small interactive voice response menu.")
 exten => s,n(start),agi(ispeech-tts.agi,"Please dial a digit.",,any)
-exten => s,n,Waitexten()
+exten => s,n,WaitExten()
 
 exten => _X,1,agi(ispeech-tts.agi,"You just pressed ${EXTEN}. Try another one please.",,any)
-exten => _X,n,Waitexten()
+exten => _X,n,WaitExten()
 
 exten => i,1,agi(ispeech-tts.agi,"Invalid extension.")
 exten => i,n,goto(s,start)
@@ -134,7 +135,7 @@ US English Female			usenglishfemale (default)
 US English Male				usenglishmale
 UK English Female			ukenglishfemale
 UK English Male				ukenglishmale
-Australian English			Female auenglishfemale
+Australian English Female	auenglishfemale
 US Spanish Female			usspanishfemale
 US Spanish Male				usspanishmale
 Chinese Female				chchinesefemale
@@ -191,8 +192,8 @@ Portuguese (Portugal)	pt-PT
 Catalan (Catalan)		ca-ES
 Chinese (Taiwan)		zh-TW
 Danish (Denmark)		da-DK
-German (Germany)		fr-FR
-Finnish (Finland)		it-IT
+German (Germany)		de-DE
+Finnish (Finland)		fi-FI
 Japanese (Japan)		ja-JP
 Korean (Korea)			ko-KR
 Dutch (Netherlands)		nl-NL
@@ -206,17 +207,17 @@ Chinese (Hong Kong)		zh-HK
 -----------------------
 Security Considerations
 -----------------------
-These scripts contact iSpeech servers in order send the recorded voice or text and get back
-the resulted data. Consider enabling SSL to encrypt all the traffic between
-your pbx and iSpeech servers so no 3rd party can eavesdrop your communication.
-To do so please set:
-my $use_ssl = 1;
-in to the 'User defined parameters' in each AGI script.
+These scripts contact iSpeech servers to send recorded voice or text and receive
+the resulting data. SSL is enabled by default to encrypt traffic between your PBX
+and iSpeech servers so third parties cannot eavesdrop on your communication.
+To disable SSL, set:
+my $use_ssl = 0;
+in the 'User-defined parameters' section of each AGI script.
 
 -------
 License
 -------
-The iSpeech asterisk plugins are distributed under the GNU General Public
+The iSpeech Asterisk plugins are distributed under the GNU General Public
 License v2. See LICENSE for details.
 
 --------
